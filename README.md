@@ -230,3 +230,8 @@ MIT; license retained in `resources/UPSTREAM-LICENSE`. Prefix parsing:
 - [FollowTheMoney schema explorer](https://followthemoney.tech/explorer/)
 - [W3C Web Annotation model](https://www.w3.org/TR/annotation-model/)
 - [Elasticsearch flattened fields](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)
+
+## Historical resolution ecosystem
+
+See [the shared ecosystem contract](docs/ecosystem.md) for the client, review bundle,
+source evidence and Yente integration. These are separate from this model library.
