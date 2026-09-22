@@ -94,3 +94,10 @@ Before wider release: publish packages together, decide authoritative decision
 hosting for multiple Ink installations, implement the chosen Nomenklatura bridge
 if canonical clusters are needed, assess extraction/classification accuracy, and
 review provider/data licensing and production access for the selected datasets.
+
+## Proposed PostgreSQL representation
+
+See [PostgreSQL storage and optional SQL/PGQ graph queries](postgresql-storage.md)
+(2026-09-22) for the proposed optional persistence adapter, lossless relationship
+representation, evidence/generation boundaries and evaluation plan. This is a
+future design, not an implemented backend or a replacement for Yente matching.
