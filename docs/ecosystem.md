@@ -1,6 +1,6 @@
 # Historical entity resolution — shared contract
 
-Status verified locally 2026-09-20. This file is the shared contract for Harvest,
+Local workflow verified 2026-09-22; production integration tracked in Ink docs/ftm-review.md. This file is the shared contract for Harvest,
 Ink, the PHP packages and people-services. Application notes should link here.
 The use case is historical archives, not sanctions screening. Success is an
 evidence-backed identity decision, not a sanctions hit.
@@ -79,9 +79,12 @@ Reviewers should use the recorded quote/provenance when the source changes.
 
 ## Boundaries and next releases
 
-Local vertical slice is implemented. Packages are registered for splitting but
-not published by this task; Ink uses a local Composer overlay until release.
-Dokku preparation is in people-services/DOKKU.md; no production deployment here.
+The client and bundle were released as 2.31.14. Ink uses tagged dependencies
+through GitHub VCS repositories pending Packagist registration. Yente is deployed
+privately on fsn1; all three datasets are indexed. Production Ink review tables
+and both historical source/evidence generations were installed on 2026-09-22.
+Ink uses the private Yente URL and admin-protected documentation routes; see
+ink/docs/ftm-review.md and people-services/DEPLOYED.md for deployment verification.
 No raw-name parsing endpoint, spaCy service, political reference feed, automatic
 merge policy, or full archive accuracy benchmark is included.
 
@@ -90,7 +93,7 @@ transition. Automatic publication should be attached only to a completed,
 validated export and should call the same command/job boundary. Do not add
 request-time extraction or indexing to Ink.
 
-Before wider release: publish packages together, decide authoritative decision
+Before broader adoption: decide authoritative decision
 hosting for multiple Ink installations, implement the chosen Nomenklatura bridge
 if canonical clusters are needed, assess extraction/classification accuracy, and
 review provider/data licensing and production access for the selected datasets.
