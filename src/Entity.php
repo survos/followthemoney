@@ -42,6 +42,7 @@ final class Entity implements \JsonSerializable
     public function get(string $name): array
     {
         $this->schema->property($name);
+
         return $this->values[$name] ?? [];
     }
 
@@ -54,7 +55,7 @@ final class Entity implements \JsonSerializable
         $pending = $this->values[$name] ?? [];
         foreach (is_array($values) && array_is_list($values) ? $values : [$values] as $value) {
             if ($value instanceof self) {
-                if ($property->type !== 'entity' || ($property->range !== null && !$value->schema->isA($property->range))) {
+                if ('entity' !== $property->type || (null !== $property->range && !$value->schema->isA($property->range))) {
                     throw new InvalidData("Invalid entity range for {$name}");
                 }
                 $value = $value->id;
@@ -63,17 +64,17 @@ final class Entity implements \JsonSerializable
                 throw new InvalidData("Normalized {$name} values must be strings");
             }
             $clean = $normalized ? $value : $this->model->normalizer->clean($property, $value);
-            if ($clean === null) {
+            if (null === $clean) {
                 continue;
             }
-            if ($property->type === 'entity' && $clean === $this->id) {
+            if ('entity' === $property->type && $clean === $this->id) {
                 throw new InvalidData("Self relationship: {$name}");
             }
             if (!in_array($clean, $pending, true)) {
                 $pending[] = $clean;
             }
         }
-        if ($pending !== []) {
+        if ([] !== $pending) {
             $this->values[$name] = $pending;
         }
     }
@@ -91,7 +92,7 @@ final class Entity implements \JsonSerializable
     {
         $errors = [];
         foreach ($this->schema->definition['required'] ?? [] as $name) {
-            if ($this->get($name) === []) {
+            if ([] === $this->get($name)) {
                 $errors[] = "Missing required property: {$name}";
             }
         }
@@ -101,25 +102,26 @@ final class Entity implements \JsonSerializable
                 if (mb_strlen($value) > ($property->definition['maxLength'] ?? PHP_INT_MAX)) {
                     $errors[] = "Value too long: {$name}";
                 }
-                if ($property->type === 'entity' && !preg_match('/^[a-zA-Z0-9](?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?$/D', $value)) {
+                if ('entity' === $property->type && !preg_match('/^[a-zA-Z0-9](?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?$/D', $value)) {
                     $errors[] = "Invalid reference ID: {$name}";
                 }
             }
         }
-        if ($resolve !== null) {
+        if (null !== $resolve) {
             foreach ($this->values as $name => $values) {
                 $property = $this->schema->property($name);
-                if ($property->type !== 'entity') {
+                if ('entity' !== $property->type) {
                     continue;
                 }
                 foreach ($values as $id) {
                     $target = $resolve($id);
-                    if (!$target instanceof self || ($property->range !== null && !$target->schema->isA($property->range))) {
+                    if (!$target instanceof self || (null !== $property->range && !$target->schema->isA($property->range))) {
                         $errors[] = "Unresolved or incompatible reference: {$name} -> {$id}";
                     }
                 }
             }
         }
+
         return $errors;
     }
 

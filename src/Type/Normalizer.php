@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Survos\FollowTheMoney\Type;
 
-use Survos\FollowTheMoney\Property;
 use Survos\FollowTheMoney\Exception\InvalidData;
+use Survos\FollowTheMoney\Property;
 
 final class Normalizer
 {
@@ -27,10 +27,10 @@ final class Normalizer
         if (isset($this->cleaners[$property->type])) {
             return ($this->cleaners[$property->type])($raw, $property);
         }
-        if ($property->type === 'date' && $property->format !== null) {
+        if ('date' === $property->type && null !== $property->format) {
             throw new \LogicException('Custom date formats require a registered date cleaner');
         }
-        if ($raw === null) {
+        if (null === $raw) {
             return null;
         }
         if (!is_scalar($raw)) {
@@ -38,13 +38,14 @@ final class Normalizer
         }
         $text = is_bool($raw) ? ($raw ? 'True' : 'False') : (is_float($raw) ? rtrim(rtrim(sprintf('%.3F', $raw), '0'), '.') : (string) $raw);
         $text = \Normalizer::normalize($text, \Normalizer::FORM_C);
-        if ($text === false) {
+        if (false === $text) {
             return null;
         }
         $text = preg_replace('/^\x{FEFF}|[\x00-\x08\x0B-\x0C\x0E-\x1F\x7F-\x9F\x{2028}\x{2029}\x{200B}-\x{200D}]/u', '', trim($text)) ?? '';
-        if ($text === '') {
+        if ('' === $text) {
             return null;
         }
+
         return match ($property->type) {
             'string', 'text', 'html', 'number', 'checksum' => $text,
             'name' => preg_replace('/\s+/u', ' ', $this->stripQuotes($text)),
@@ -60,7 +61,6 @@ final class Normalizer
         };
     }
 
-
     private function stripQuotes(string $text): string
     {
         return preg_replace('/^["\'](.*)["\']$/uD', '$1', $text);
@@ -72,7 +72,7 @@ final class Normalizer
             $text = 'http://'.ltrim($text, '/');
         }
         $parts = parse_url($text);
-        if ($parts === false || !isset($parts['host']) || (!str_contains($parts['host'], '.') && $parts['host'] !== 'localhost')) {
+        if (false === $parts || !isset($parts['host']) || (!str_contains($parts['host'], '.') && 'localhost' !== $parts['host'])) {
             return null;
         }
         if (!in_array(strtolower($parts['scheme']), ['http', 'https', 'ftp'], true)) {
@@ -82,12 +82,14 @@ final class Normalizer
             $position = strcspn($text, '?#');
             $text = substr($text, 0, $position).'/'.substr($text, $position);
         }
+
         return $text;
     }
 
     private function enum(string $type, string $text): ?string
     {
         $code = mb_strtolower($text);
+
         return $this->types[$type]['lookup'][$code] ?? (isset($this->types[$type]['values'][$code]) ? $code : null);
     }
 
@@ -100,18 +102,21 @@ final class Normalizer
             'o', 'd', 'divers' => 'other',
             default => $code,
         };
+
         return $this->enum('gender', $code);
     }
 
     private function identifier(string $text, ?string $format): ?string
     {
-        if ($format === 'qid') {
+        if ('qid' === $format) {
             $text = strtoupper(preg_replace('~^https?://(?:www\.)?wikidata\.org/(?:wiki/|entity/)~i', '', $text));
+
             return preg_match('/^Q[0-9]+$/D', $text) ? $text : null;
         }
-        if ($format !== null) {
+        if (null !== $format) {
             throw new \LogicException("No identifier normalizer for {$format}; register an identifier cleaner");
         }
+
         return $text;
     }
 
@@ -122,6 +127,7 @@ final class Normalizer
             return null;
         }
         $domain = idn_to_ascii(mb_strtolower($matches[2]));
-        return $domain === false ? null : $matches[1].'@'.$domain;
+
+        return false === $domain ? null : $matches[1].'@'.$domain;
     }
 }

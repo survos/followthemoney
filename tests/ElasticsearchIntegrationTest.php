@@ -29,6 +29,7 @@ final class ElasticsearchIntegrationTest extends TestCase
             self::assertNotFalse($response);
             $data = json_decode($response, true, flags: JSON_THROW_ON_ERROR);
             self::assertArrayNotHasKey('error', $data, $response);
+
             return $data;
         };
         $projection = new ElasticsearchProjection();

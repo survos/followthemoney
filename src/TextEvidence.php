@@ -26,7 +26,7 @@ final readonly class TextEvidence implements \JsonSerializable
         if ($start < 0 || $end <= $start || $end > mb_strlen($text, 'UTF-8')) {
             throw new InvalidData('Evidence span is outside source text');
         }
-        if ($confidence !== null && (!is_finite($confidence) || $confidence < 0 || $confidence > 1)) {
+        if (null !== $confidence && (!is_finite($confidence) || $confidence < 0 || $confidence > 1)) {
             throw new InvalidData('Confidence must be between zero and one');
         }
         $this->exact = mb_substr($text, $start, $end - $start, 'UTF-8');

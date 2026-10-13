@@ -7,8 +7,8 @@ namespace Survos\FollowTheMoney\Tests;
 use PHPUnit\Framework\TestCase;
 use Survos\FollowTheMoney\Exception\InvalidData;
 use Survos\FollowTheMoney\Model;
-use Survos\FollowTheMoney\TextEvidence;
 use Survos\FollowTheMoney\Search\ElasticsearchProjection;
+use Survos\FollowTheMoney\TextEvidence;
 
 final class ModelTest extends TestCase
 {
@@ -19,7 +19,7 @@ final class ModelTest extends TestCase
         $model = Model::bundled();
         foreach ($model->schemas() as $schema) {
             foreach ($schema->properties as $property) {
-                if ($property->range !== null) {
+                if (null !== $property->range) {
                     self::assertSame($property->range, $model->schema($property->range)->name);
                 }
             }

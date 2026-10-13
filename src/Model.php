@@ -30,9 +30,10 @@ final class Model
     public static function fromFile(string $path): self
     {
         $data = file_get_contents($path);
-        if ($data === false) {
+        if (false === $data) {
             throw new InvalidData("Cannot read model: {$path}");
         }
+
         return new self(json_decode($data, true, flags: JSON_THROW_ON_ERROR));
     }
 
@@ -50,6 +51,7 @@ final class Model
     /**
      * Add local schema definitions without modifying the pinned upstream model.
      * Definitions use FtM names, extends, properties and reverse metadata.
+     *
      * @param array<string, array<string, mixed>> $definitions
      */
     public function withSchemas(array $definitions): self
@@ -90,6 +92,7 @@ final class Model
             }
             $result = array_replace($inherited, $definition, ['properties' => $properties, 'schemata' => array_values(array_unique($ancestors))]);
             unset($visiting[$name]);
+
             return $data['schemata'][$name] = $result;
         };
         foreach (array_keys($definitions) as $name) {
@@ -126,6 +129,7 @@ final class Model
                 unset($targetDefinition);
             }
         }
+
         return new self($data);
     }
 
@@ -148,6 +152,7 @@ final class Model
             }
             $entity->add($name, $values, $normalized);
         }
+
         return $entity;
     }
 }

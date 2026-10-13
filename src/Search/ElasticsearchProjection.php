@@ -30,16 +30,17 @@ final class ElasticsearchProjection
         $names = $references = $text = [];
         foreach ((array) $wire['properties'] as $name => $values) {
             $property = $entity->schema->property($name);
-            if ($property->type === 'entity') {
+            if ('entity' === $property->type) {
                 $references = array_merge($references, $values);
             }
-            if ($property->type === 'name') {
+            if ('name' === $property->type) {
                 $names = array_merge($names, $values);
             }
             if (!$property->stub && !($property->definition['hidden'] ?? false) && in_array($property->type, ['name', 'string', 'text', 'address'], true)) {
                 $text = array_merge($text, $values);
             }
         }
+
         return [
             ...$wire,
             'schemata' => $entity->schema->definition['schemata'],
