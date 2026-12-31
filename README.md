@@ -147,6 +147,23 @@ Cycles, unknown parents/types/ranges, replacement of upstream schemas and revers
 name collisions fail. Extensions use native PHP arrays; Symfony YAML can supply
 the same definitions without adding a YAML dependency to this library.
 
+## Turtle schema export
+
+```php
+use Survos\FollowTheMoney\Model;
+use Survos\FollowTheMoney\TurtleExporter;
+
+file_put_contents('followthemoney.ttl', (new TurtleExporter())->export(Model::bundled()));
+```
+
+Pass a model extended with `withSchemas()` to include local classes. The export
+uses Survos IRIs, for example `https://survos.com/ns/ftm/Family#relative`.
+Direct parents become `rdfs:subClassOf` links. Each forward property is emitted
+on its declaring class, skipping inherited copies and reverse stubs. Entity
+properties have an OWL class range. Scalar properties retain their FtM type
+as an annotation because FtM values such as partial dates need their own
+validation rules. Entity records and validation constraints are outside this export.
+
 ## OCR evidence
 
 `TextEvidence` stores a W3C Web Annotation with TextPositionSelector and

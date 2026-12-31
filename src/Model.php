@@ -88,7 +88,7 @@ final class Model
                 if (!isset($data['types'][$type])) {
                     throw new InvalidData("Unknown property type: {$type}");
                 }
-                $properties[$key] = ['name' => $key, 'type' => $type, 'maxLength' => $data['types'][$type]['maxLength'], ...$property];
+                $properties[$key] = ['name' => $key, 'qname' => $name.':'.$key, 'type' => $type, 'maxLength' => $data['types'][$type]['maxLength'], ...$property];
             }
             $result = array_replace($inherited, $definition, ['properties' => $properties, 'schemata' => array_values(array_unique($ancestors))]);
             unset($visiting[$name]);

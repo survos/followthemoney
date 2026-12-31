@@ -23,6 +23,12 @@ final class Schema
         $this->properties = $properties;
     }
 
+    /** @return array<string, Property> Forward properties introduced by this schema. */
+    public function declaredProperties(): array
+    {
+        return array_filter($this->properties, fn (Property $property): bool => !$property->stub && $property->definition['qname'] === $this->name.':'.$property->name);
+    }
+
     public function isA(string $name): bool
     {
         return $name === $this->name || in_array($name, $this->definition['schemata'] ?? [], true);
